@@ -90,29 +90,33 @@ export default function GraphExplorer() {
 
     // Nodes
     const node = g.append('g')
-      .selectAll('circle')
+      .selectAll<SVGCircleElement, D3Node>('circle')
       .data(nodes)
       .join('circle')
       .attr('r', 12)
       .attr('fill', (d) => LABEL_COLORS[d.labels[0]] || '#6b7280')
       .attr('stroke', '#1a202c')
-      .attr('stroke-width', 2)
-      .call(d3.drag<SVGCircleElement, D3Node>()
-        .on('start', (event, d) => {
-          if (!event.active) simulation.alphaTarget(0.3).restart();
-          d.fx = d.x;
-          d.fy = d.y;
-        })
-        .on('drag', (event, d) => {
-          d.fx = event.x;
-          d.fy = event.y;
-        })
-        .on('end', (event, d) => {
-          if (!event.active) simulation.alphaTarget(0);
-          d.fx = null;
-          d.fy = null;
-        }),
-      );
+      .attr('stroke-width', 2);
+
+    // Drag behavior (applied separately to avoid D3 type conflicts)
+    const drag = d3.drag<SVGCircleElement, D3Node>()
+      .on('start', (event, d) => {
+        if (!event.active) simulation.alphaTarget(0.3).restart();
+        d.fx = d.x;
+        d.fy = d.y;
+      })
+      .on('drag', (event, d) => {
+        d.fx = event.x;
+        d.fy = event.y;
+      })
+      .on('end', (event, d) => {
+        if (!event.active) simulation.alphaTarget(0);
+        d.fx = null;
+        d.fy = null;
+      });
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    node.call(drag as any);
 
     // Node labels
     const nodeLabel = g.append('g')
