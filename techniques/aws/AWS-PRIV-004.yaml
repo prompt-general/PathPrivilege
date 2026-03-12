@@ -1,0 +1,27 @@
+id: AWS-PRIV-004
+name: Lambda Function Code Injection
+provider: aws
+description: >
+  Identity can update Lambda function code and has PassRole permission,
+  enabling backdoor deployment through serverless functions.
+
+graph_conditions:
+  - source_label: CloudIdentity
+    edge_type: HAS_POLICY
+    target_label: Policy
+    target_conditions:
+      policy_document_contains:
+        - "lambda:UpdateFunctionCode"
+        - "lambda:CreateFunction"
+
+resulting_edge:
+  type: CAN_ESCALATE_TO
+  properties:
+    technique_id: AWS-PRIV-004
+    technique_name: Lambda Function Code Injection
+    risk_score: 7
+
+scoring:
+  risk_score: 7
+  privilege_gained: code_execution
+  description: "Can inject code into Lambda functions to execute with function role"
