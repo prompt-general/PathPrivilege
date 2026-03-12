@@ -1,0 +1,58 @@
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+/backend/pathprivilege
+
+# Go
+/backend/vendor/
+/backend/tmp/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+venv/
+.venv/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+neo4j_data/
+postgres_data/
+
+# Logs
+*.log
+
+# Credentials (never commit)
+credentials/
+*.pem
+*.key
+service-account.json
+
+# Qodo
+.qodo/
