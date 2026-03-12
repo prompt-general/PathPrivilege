@@ -3,7 +3,6 @@ package pathengine
 import (
 	"context"
 	"fmt"
-	"strconv"
 
 	"github.com/neo4j/neo4j-go-driver/v5/neo4j"
 )
@@ -212,6 +211,3 @@ func scorePath(length int) float64 {
 	}
 	return score
 }
-
-// unused but required by the import
-var _ = strconv.Itoa
