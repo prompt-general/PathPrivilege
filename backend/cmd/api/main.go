@@ -12,6 +12,8 @@ import (
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/prompt-general/PathPrivilege/backend/internal/graph"
+	"github.com/prompt-general/PathPrivilege/backend/internal/pathengine"
+	"github.com/prompt-general/PathPrivilege/backend/internal/techniques"
 	"go.uber.org/zap"
 )
 
@@ -36,6 +38,19 @@ func main() {
 		log.Fatalf("Failed to initialize Neo4j schema: %v", err)
 	}
 	log.Info("Neo4j schema initialized")
+
+	// Load technique knowledge base
+	techniquesDir := envOrDefault("TECHNIQUES_DIR", "./techniques")
+	registry := techniques.NewRegistry()
+	if err := registry.LoadFromDirectory(techniquesDir); err != nil {
+		log.Warnf("Failed to load techniques from %s: %v", techniquesDir, err)
+	} else {
+		log.Infof("Loaded %d techniques", registry.Count())
+	}
+
+	// Initialize path engine and technique evaluator
+	engine := pathengine.NewEngine(db.Driver())
+	evaluator := techniques.NewEvaluator(db.Driver(), registry)
 
 	// Gin router
 	r := gin.Default()
@@ -63,6 +78,20 @@ func main() {
 	r.GET("/api/v1/graph/neighbors/:id", getNeighborsHandler(db, log))
 	r.GET("/api/v1/graph/paths", getPathsHandler(db, log))
 	r.GET("/api/v1/graph/stats", getStatsHandler(db, log))
+
+	// Phase 2: Attack Path Discovery & Objective Planning
+	r.GET("/api/v1/paths/escalation", escalationPathsHandler(engine, log))
+	r.POST("/api/v1/paths/objective", objectivePathsHandler(engine, log))
+	r.GET("/api/v1/paths/between", pathBetweenHandler(engine, log))
+	r.POST("/api/v1/paths/derived", generateDerivedEdgesHandler(engine, log))
+
+	// Technique Knowledge Base
+	r.GET("/api/v1/techniques", listTechniquesHandler(registry))
+	r.GET("/api/v1/techniques/:id", getTechniqueHandler(registry))
+	r.POST("/api/v1/techniques/evaluate", evaluateTechniquesHandler(evaluator, log))
+
+	// Objectives
+	r.GET("/api/v1/objectives", objectivesListHandler())
 
 	port := envOrDefault("PORT", "8080")
 	srv := &http.Server{
