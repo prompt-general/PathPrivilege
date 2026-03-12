@@ -1,0 +1,26 @@
+id: AWS-PRIV-005
+name: STS AssumeRole Chain
+provider: aws
+description: >
+  Identity can assume roles via STS, potentially chaining through
+  multiple trust relationships to reach higher-privilege roles.
+
+graph_conditions:
+  - source_label: CloudIdentity
+    edge_type: HAS_POLICY
+    target_label: Policy
+    target_conditions:
+      policy_document_contains:
+        - "sts:AssumeRole"
+
+resulting_edge:
+  type: CAN_ESCALATE_TO
+  properties:
+    technique_id: AWS-PRIV-005
+    technique_name: STS AssumeRole Chain
+    risk_score: 7
+
+scoring:
+  risk_score: 7
+  privilege_gained: role_access
+  description: "Can chain AssumeRole calls to reach higher-privilege roles"
