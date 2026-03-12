@@ -60,6 +60,11 @@ func (c *Neo4jClient) Close() {
 	c.driver.Close(context.Background())
 }
 
+// Driver returns the underlying Neo4j driver for use by other components.
+func (c *Neo4jClient) Driver() neo4j.DriverWithContext {
+	return c.driver
+}
+
 // InitSchema creates constraints and indexes for the graph data model.
 func (c *Neo4jClient) InitSchema(ctx context.Context) error {
 	session := c.driver.NewSession(ctx, neo4j.SessionConfig{})
