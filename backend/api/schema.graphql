@@ -1,0 +1,125 @@
+type Query {
+  # Node queries
+  node(id: ID!): GraphNode
+  neighbors(id: ID!, depth: Int = 1, limit: Int = 200): SubGraph
+  stats: GraphStats
+
+  # Path queries
+  findPaths(from: ID!, to: ID!, maxDepth: Int = 6): [AttackPath!]!
+  findEscalationPaths(startId: ID!, maxDepth: Int = 6): [AttackPath!]!
+  findPathsToObjective(startId: ID!, objective: ObjectiveInput!, maxDepth: Int = 6): [AttackPath!]!
+
+  # Identity queries
+  identities(provider: String, accountId: String, limit: Int = 100): [CloudIdentity!]!
+  resources(provider: String, resourceType: String, limit: Int = 100): [CloudResource!]!
+}
+
+type Mutation {
+  # Data ingestion
+  ingestNodes(nodes: [NodeInput!]!): IngestResult!
+  ingestEdges(edges: [EdgeInput!]!): IngestResult!
+
+  # Derived edge generation
+  generateDerivedEdges: DerivedEdgeResult!
+}
+
+# Node types
+type CloudIdentity {
+  id: ID!
+  name: String!
+  provider: String!
+  type: String!
+  accountId: String!
+  riskScore: Float
+  policies: [Policy!]
+  roles: [CloudIdentity!]
+}
+
+type CloudResource {
+  id: ID!
+  name: String!
+  provider: String!
+  resourceType: String!
+  accountId: String!
+  sensitivityScore: Float
+  data: [DataAsset!]
+}
+
+type Policy {
+  id: ID!
+  provider: String!
+  policyType: String!
+  policyDocument: String
+}
+
+type DataAsset {
+  id: ID!
+  classification: String!
+  valueScore: Float
+}
+
+type GraphNode {
+  id: ID!
+  labels: [String!]!
+  properties: JSON
+}
+
+type GraphEdge {
+  id: ID!
+  type: String!
+  sourceId: String!
+  targetId: String!
+  properties: JSON
+}
+
+type SubGraph {
+  nodes: [GraphNode!]!
+  edges: [GraphEdge!]!
+}
+
+type AttackPath {
+  nodes: [GraphNode!]!
+  edges: [GraphEdge!]!
+  length: Int!
+  riskScore: Float!
+}
+
+type GraphStats {
+  cloudIdentities: Int!
+  cloudResources: Int!
+  policies: Int!
+  cloudScopes: Int!
+  dataAssets: Int!
+  totalRelationships: Int!
+}
+
+type IngestResult {
+  nodesCreated: Int!
+  edgesCreated: Int!
+}
+
+type DerivedEdgeResult {
+  edgesCreated: Int!
+}
+
+# Input types
+input NodeInput {
+  id: ID!
+  label: String!
+  properties: JSON
+}
+
+input EdgeInput {
+  sourceId: ID!
+  targetId: ID!
+  type: String!
+  properties: JSON
+}
+
+input ObjectiveInput {
+  type: String!
+  targetLabel: String
+  targetProps: JSON
+}
+
+scalar JSON
