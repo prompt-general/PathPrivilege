@@ -1,0 +1,26 @@
+id: AWS-PRIV-006
+name: Access Key Creation
+provider: aws
+description: >
+  Identity can create access keys for other IAM users, enabling
+  persistent credential-based access.
+
+graph_conditions:
+  - source_label: CloudIdentity
+    edge_type: HAS_POLICY
+    target_label: Policy
+    target_conditions:
+      policy_document_contains:
+        - "iam:CreateAccessKey"
+
+resulting_edge:
+  type: CAN_IMPERSONATE
+  properties:
+    technique_id: AWS-PRIV-006
+    technique_name: Access Key Creation
+    risk_score: 8
+
+scoring:
+  risk_score: 8
+  privilege_gained: persistent_access
+  description: "Can create access keys for other users to impersonate them"
