@@ -7,4 +7,5 @@ require (
 	github.com/gin-gonic/gin v1.10.0
 	github.com/neo4j/neo4j-go-driver/v5 v5.28.0
 	go.uber.org/zap v1.27.0
+	gopkg.in/yaml.v3 v3.0.1
 )
