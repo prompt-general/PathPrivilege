@@ -1,0 +1,26 @@
+id: AWS-PRIV-007
+name: Secrets Manager Access
+provider: aws
+description: >
+  Identity can read secrets from AWS Secrets Manager, potentially
+  gaining access to database credentials, API keys, or other sensitive data.
+
+graph_conditions:
+  - source_label: CloudIdentity
+    edge_type: HAS_POLICY
+    target_label: Policy
+    target_conditions:
+      policy_document_contains:
+        - "secretsmanager:GetSecretValue"
+
+resulting_edge:
+  type: CAN_ACCESS_SENSITIVE_DATA
+  properties:
+    technique_id: AWS-PRIV-007
+    technique_name: Secrets Manager Access
+    risk_score: 6
+
+scoring:
+  risk_score: 6
+  privilege_gained: data_access
+  description: "Can read secrets that may contain credentials for further escalation"
