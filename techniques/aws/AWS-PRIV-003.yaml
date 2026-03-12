@@ -1,0 +1,27 @@
+id: AWS-PRIV-003
+name: EC2 Instance Role Credential Theft
+provider: aws
+description: >
+  Identity can launch EC2 instances with PassRole, allowing them to attach
+  a high-privilege role to the instance and retrieve its credentials via IMDS.
+
+graph_conditions:
+  - source_label: CloudIdentity
+    edge_type: HAS_POLICY
+    target_label: Policy
+    target_conditions:
+      policy_document_contains:
+        - "iam:PassRole"
+        - "ec2:RunInstances"
+
+resulting_edge:
+  type: CAN_ESCALATE_TO
+  properties:
+    technique_id: AWS-PRIV-003
+    technique_name: EC2 Instance Role Credential Theft
+    risk_score: 8
+
+scoring:
+  risk_score: 8
+  privilege_gained: role_credentials
+  description: "Can launch EC2 with arbitrary role and steal credentials via IMDS"
