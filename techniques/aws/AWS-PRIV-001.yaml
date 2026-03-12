@@ -1,0 +1,29 @@
+id: AWS-PRIV-001
+name: Role Policy Modification Risk
+provider: aws
+description: >
+  Identity has permission to modify IAM role policies,
+  which could allow granting itself elevated privileges.
+
+graph_conditions:
+  - source_label: CloudIdentity
+    edge_type: HAS_POLICY
+    target_label: Policy
+    target_conditions:
+      policy_document_contains:
+        - "iam:AttachRolePolicy"
+        - "iam:PutRolePolicy"
+        - "iam:AttachUserPolicy"
+        - "iam:PutUserPolicy"
+
+resulting_edge:
+  type: CAN_ESCALATE_TO
+  properties:
+    technique_id: AWS-PRIV-001
+    technique_name: Role Policy Modification Risk
+    risk_score: 9
+
+scoring:
+  risk_score: 9
+  privilege_gained: admin
+  description: "Can modify IAM policies to grant arbitrary permissions"

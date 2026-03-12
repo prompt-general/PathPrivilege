@@ -1,0 +1,25 @@
+id: AWS-PRIV-002
+name: AssumeRole Trust Abuse
+provider: aws
+description: >
+  Identity can assume a role with higher privileges due to
+  permissive trust policy configuration.
+
+graph_conditions:
+  - source_label: CloudIdentity
+    edge_type: ASSUMES_ROLE
+    target_label: CloudIdentity
+    target_conditions:
+      type: role
+
+resulting_edge:
+  type: CAN_ESCALATE_TO
+  properties:
+    technique_id: AWS-PRIV-002
+    technique_name: AssumeRole Trust Abuse
+    risk_score: 7
+
+scoring:
+  risk_score: 7
+  privilege_gained: role_access
+  description: "Can assume a role via trust relationship"
